@@ -114,12 +114,12 @@ main {
 }
 
 /* Sweep underline, shared by inline links, the nav and the footer.
-   The text keeps its colour; on hover a thicker accent bar draws in from the left.
+   The text keeps its colour; on hover a thicker, darker bar draws in from the left.
    --line-base is the resting rule (transparent where none is wanted). */
 .text-link,
 .nav-link span {
-  --line-base: color-mix(in srgb, var(--accent) 38%, transparent);
-  --line-hover: var(--accent);
+  --line-base: color-mix(in srgb, var(--ink) 20%, transparent);
+  --line-hover: color-mix(in srgb, var(--ink) 50%, transparent);
   --line-rest: 1.5px;
   --line-active: 3px;
   background-image:
@@ -736,8 +736,8 @@ main > .section:last-child {
 }
 
 .site-footer .text-link {
-  --line-base: rgb(240 168 104 / 40%);
-  --line-hover: #f0a868;
+  --line-base: rgb(243 241 234 / 28%);
+  --line-hover: rgb(243 241 234 / 65%);
   color: #f3f1ea;
 }
 
@@ -1024,18 +1024,34 @@ main > .section:last-child {
     --header-h: 64px;
   }
 
+  /* Mobile header: just the three links, centred, all styled alike. */
   .wordmark {
-    font-size: 1.2rem;
+    display: none;
+  }
+
+  .header-inner {
+    justify-content: center;
+  }
+
+  .site-header ul {
+    gap: 0.5rem;
   }
 
   .nav-link {
-    padding-inline: 0.45rem;
+    padding-inline: 0.6rem;
   }
 
   .nav-cta {
-    min-height: 38px;
-    margin-left: 0.15rem;
-    padding-inline: 0.85rem;
+    min-height: 44px;
+    margin-left: 0;
+    padding: 0 0.6rem 0.18em;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .nav-cta:hover {
+    background: none;
+    color: var(--ink);
   }
 
   .hero-inner {
@@ -1100,16 +1116,6 @@ main > .section:last-child {
     grid-column: 2;
   }
 
-}
-
-@media (max-width: 400px) {
-  .wordmark {
-    font-size: 1.08rem;
-  }
-
-  .site-header ul {
-    gap: 0;
-  }
 }
 
 @media (max-width: 600px) {
