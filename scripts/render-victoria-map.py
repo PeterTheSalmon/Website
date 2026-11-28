@@ -32,7 +32,7 @@ WIDTH, HEIGHT = 1800, 1040
 # downtown and James Bay all stay in view once the left edge fades out.
 ANCHOR_LON, ANCHOR_LAT = -123.3745, 48.4232
 ANCHOR_X, ANCHOR_Y = 0.47, 0.5
-METRES_ACROSS = 5000
+METRES_ACROSS = 9000
 ROTATION = -9  # degrees; tilts the downtown grid onto a gentle diagonal
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/assets/atlas/victoria-harbour.svg"
@@ -47,13 +47,13 @@ PALETTE = {
 
 # Street widths in SVG units.
 ROADS = {
-    "major": ({"motorway", "trunk", "primary"}, 9.0),
-    "arterial": ({"secondary", "tertiary"}, 6.2),
-    "minor": ({"minor"}, 3.4),
+    "major": ({"motorway", "trunk", "primary"}, 6.0),
+    "arterial": ({"secondary", "tertiary"}, 4.2),
+    "minor": ({"minor"}, 2.2),
 }
 
 # Leave out short street stubs so the map reads as shapes, not detail.
-MIN_STREET_LENGTH = {"minor": 130, "arterial": 40, "major": 0}
+MIN_STREET_LENGTH = {"minor": 80, "arterial": 30, "major": 0}
 
 
 def world(lon, lat):
@@ -200,8 +200,8 @@ def main():
                 if kind in classes:
                     buckets[name].extend(lines(g))
 
-    water = unary_union(buckets["water"]).buffer(3).buffer(-3).simplify(1.6)
-    water = unary_union([p for p in polys(water) if p.area > 400])
+    water = unary_union(buckets["water"]).buffer(2).buffer(-2).simplify(1.2)
+    water = unary_union([p for p in polys(water) if p.area > 250])
 
     merged = {}
     for name in ROADS:
