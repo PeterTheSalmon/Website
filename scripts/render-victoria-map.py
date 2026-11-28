@@ -39,22 +39,26 @@ SEED = 11
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/assets/atlas/victoria-harbour.svg"
 
+# Muted, pastel tones: warm paper land, soft sage parks, a faintly blue sea.
 PALETTE = {
-    "land": "#efede4",
-    "street": "#fbfaf6",
-    "green": "#c3d3b8",
-    "water": "#86a593",
-    "shore": "#76978a",
-    "parcel": "#f0a868",
+    "land": "#f0eee7",
+    "street": "#fbfaf7",
+    "green": "#d5ddcc",
+    "water": "#a7bfca",
+    "shore": "#9ab3bf",
+    "parcel": "#e6cbb3",
 }
 
 # Street widths in SVG units.
 ROADS = {
     "major": ({"motorway", "trunk", "primary"}, 9.0),
     "arterial": ({"secondary", "tertiary"}, 6.2),
-    "minor": ({"minor"}, 3.6),
-    "service": ({"service"}, 1.8),
+    "minor": ({"minor"}, 3.4),
 }
+
+# Leave out short street stubs and tiny parks so the map reads as shapes, not detail.
+MIN_STREET_LENGTH = {"minor": 90, "arterial": 40, "major": 0}
+MIN_GREEN_AREA = 1800
 
 
 def world(lon, lat):
@@ -200,7 +204,7 @@ def main():
             layer == "park"
             or (layer == "landcover" and kind in {"wood", "grass"})
             or (layer == "landuse" and kind in {"cemetery", "recreation_ground", "pitch"})
-        ) and g.area > 250:
+        ) and g.area > MIN_GREEN_AREA:
             buckets["green"].append(g)
         elif layer == "transportation" and props.get("brunnel") != "tunnel":
             for name, (classes, _) in ROADS.items():
@@ -208,22 +212,24 @@ def main():
                     buckets[name].extend(lines(g))
 
     view = box(0, 0, WIDTH, HEIGHT)
-    water = unary_union(buckets["water"]).buffer(0.6).buffer(-0.6).simplify(0.8)
+    water = unary_union(buckets["water"]).buffer(3).buffer(-3).simplify(1.6)
+    water = unary_union([p for p in polys(water) if p.area > 400])
     land = view.difference(water)
-    green = unary_union(buckets["green"]).intersection(land).simplify(0.8)
+    green = unary_union(buckets["green"]).buffer(2).buffer(-2).intersection(land).simplify(1.4)
 
     merged = {}
     for name in ROADS:
         merged[name] = linemerge(MultiLineString(buckets[name])) if buckets[name] else None
         if merged[name] is not None:
-            merged[name] = merged[name].simplify(0.5)
+            kept = [l for l in lines(merged[name].simplify(1.2)) if l.length >= MIN_STREET_LENGTH[name]]
+            merged[name] = MultiLineString(kept) if kept else None
 
     # City blocks = land with the streets carved out; a few become "parcels".
     street_area = unary_union(
         [
             merged[name].buffer(width / 2, cap_style="flat")
             for name, (_, width) in ROADS.items()
-            if merged[name] is not None and name != "service"
+            if merged[name] is not None
         ]
     )
     blocks = [
@@ -252,7 +258,7 @@ def main():
         f'<path fill="{PALETTE["green"]}" d="{area_path(green)}"/>',
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">',
     ]
-    for name in ("service", "parcels", "minor", "arterial", "major"):
+    for name in ("parcels", "minor", "arterial", "major"):
         if name == "parcels":
             svg.append(f'<path fill="{PALETTE["parcel"]}" d="{area_path(parcels)}"/>')
             continue
@@ -264,7 +270,7 @@ def main():
         )
     svg.append("</g>")
     svg.append(
-        f'<path fill="{PALETTE["water"]}" stroke="{PALETTE["shore"]}" stroke-width="1.6" '
+        f'<path fill="{PALETTE["water"]}" stroke="{PALETTE["shore"]}" stroke-width="1.2" '
         f'stroke-linejoin="round" d="{area_path(water)}"/>'
     )
     svg.append("</svg>")

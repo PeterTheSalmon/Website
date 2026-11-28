@@ -7,13 +7,6 @@
 		</linearGradient>
 	</defs>
 	<rect width="64" height="64" rx="18" fill="url(#munify-mark)" />
-	<text
-		x="32"
-		y="49"
-		text-anchor="middle"
-		font-family="Georgia, 'Times New Roman', serif"
-		font-size="44"
-		font-weight="600"
-		fill="#fffdf8"
-	>m</text>
+	<!-- The capital M of the wordmark, Source Serif 4 semibold, drawn as a path so every browser shows the same letter. -->
+	<path fill="#fffdf8" d="M23.93 46.61L12.97 46.61L12.97 44.06L17.11 43.75L17.11 20.21L13.37 19.94L13.37 17.39L23.71 17.39L32.15 39.70L33.74 34.90L40.21 17.39L51.03 17.39L51.03 19.94L47.11 20.21Q47.11 21 47.11 21.84L47.11 21.84Q47.07 24.08 47.07 26.32L47.07 26.32L47.07 37.59Q47.07 39.88 47.11 42.12L47.11 42.12Q47.11 42.96 47.11 43.79L47.11 43.79L51.03 44.06L51.03 46.61L37.30 46.61L37.30 44.06L41.13 43.79Q41.13 42.82 41.17 41.90L41.17 41.90Q41.17 39.57 41.17 37.24L41.17 37.24L41.17 32.66L41.22 21.70L39.72 26.28L32.20 46.61L28.99 46.61L19.48 21.53L20.01 31.74L20.01 43.75L23.93 44.06L23.93 46.61Z" />
 </svg>
