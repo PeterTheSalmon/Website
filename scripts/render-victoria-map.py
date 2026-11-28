@@ -37,12 +37,12 @@ ROTATION = -9  # degrees; tilts the downtown grid onto a gentle diagonal
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/assets/atlas/victoria-harbour.svg"
 
-# Just neutrals and a quiet grey-blue sea; parks and parcels are left out.
+# Just neutrals: the sea is a light grey with only a trace of blue, so the map stays a background.
 PALETTE = {
     "land": "#f0efea",
     "street": "#fbfbf8",
-    "water": "#b7c3c8",
-    "shore": "#aab7bd",
+    "water": "#d6dadb",
+    "shore": "#cbd0d2",
 }
 
 # Street widths in SVG units.
