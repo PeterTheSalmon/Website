@@ -10,8 +10,8 @@
   --rule: rgb(21 48 42 / 11%);
   --rule-strong: rgb(21 48 42 / 20%);
   --header-h: 72px;
-  --accent: #b9572a;
-  --accent-soft: #f5dcc8;
+  --accent: #15302a;
+  --accent-soft: #dfe5e1;
   --sage: #6b9f7e;
   --gutter: clamp(20px, 4.6vw, 56px);
   --max: 1200px;
@@ -188,8 +188,8 @@ main {
 }
 
 .btn-primary:hover {
-  background: var(--accent);
-  box-shadow: 0 1px 2px rgb(185 87 42 / 25%), 0 12px 24px -12px rgb(185 87 42 / 70%);
+  background: #2a4a41;
+  box-shadow: 0 1px 2px rgb(21 48 42 / 25%), 0 12px 24px -12px rgb(21 48 42 / 65%);
 }
 
 .btn-ghost {
@@ -248,21 +248,8 @@ main {
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: center;
   min-height: var(--header-h);
-}
-
-.wordmark {
-  color: var(--ink);
-  font-size: 1.3rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  transition: color 0.2s;
-}
-
-.wordmark:hover {
-  color: var(--accent);
 }
 
 .site-header ul {
@@ -299,26 +286,6 @@ main {
 
 .nav-link[aria-current="page"] {
   font-weight: 600;
-}
-
-.nav-cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  margin-left: 0.35rem;
-  padding: 0 1.05rem;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  color: var(--ink);
-  font-weight: 500;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-
-.nav-cta:hover {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 /* ---------------------------------------------------------------------------
@@ -532,7 +499,7 @@ main > .section:last-child {
 }
 
 .more-link:hover {
-  color: var(--accent);
+  color: var(--muted);
 }
 
 /* ---------------------------------------------------------------------------
@@ -673,7 +640,7 @@ main > .section:last-child {
   --tint-line: rgb(150 76 26 / 22%);
   --tint: linear-gradient(140deg, #faefe2 0%, #f5e9de 100%);
   --tint-shadow: rgb(150 76 26 / 45%);
-  --accent-ink: #a64f1a;
+  --accent-ink: #6b5446;
 }
 
 .project--munify {
@@ -742,7 +709,7 @@ main > .section:last-child {
 }
 
 .site-footer :focus-visible {
-  outline-color: #f0a868;
+  outline-color: #f3f1ea;
 }
 
 .footer-contact h2 {
@@ -942,7 +909,7 @@ main > .section:last-child {
 }
 
 .row-link:hover .row-meta {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .tag {
@@ -1024,34 +991,12 @@ main > .section:last-child {
     --header-h: 64px;
   }
 
-  /* Mobile header: just the three links, centred, all styled alike. */
-  .wordmark {
-    display: none;
-  }
-
-  .header-inner {
-    justify-content: center;
-  }
-
   .site-header ul {
-    gap: 0.5rem;
+    gap: 0.25rem;
   }
 
   .nav-link {
-    padding-inline: 0.6rem;
-  }
-
-  .nav-cta {
-    min-height: 44px;
-    margin-left: 0;
-    padding: 0 0.6rem 0.18em;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .nav-cta:hover {
-    background: none;
-    color: var(--ink);
+    padding-inline: 0.55rem;
   }
 
   .hero-inner {
@@ -1130,5 +1075,12 @@ main > .section:last-child {
 
   .feature .row-meta {
     margin-top: 0.3rem;
+  }
+}
+
+/* On the very narrowest screens, drop Work (it's also reachable from the homepage). */
+@media (max-width: 319px) {
+  .site-header li:has(a[href="/work/"]) {
+    display: none;
   }
 }
