@@ -16,7 +16,6 @@ Set TILE_CACHE=/some/dir to keep downloaded tiles between runs while iterating.
 import gzip
 import json
 import os
-import random
 from math import ceil, cos, floor, log, pi, radians, sin, tan
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -35,18 +34,15 @@ ANCHOR_LON, ANCHOR_LAT = -123.3745, 48.4232
 ANCHOR_X, ANCHOR_Y = 0.47, 0.5
 METRES_ACROSS = 5000
 ROTATION = -9  # degrees; tilts the downtown grid onto a gentle diagonal
-SEED = 11
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/assets/atlas/victoria-harbour.svg"
 
-# Muted, pastel tones: warm paper land, soft sage parks, a faintly blue sea.
+# Just neutrals and a quiet grey-blue sea; parks and parcels are left out.
 PALETTE = {
-    "land": "#f0eee7",
-    "street": "#fbfaf7",
-    "green": "#d5ddcc",
-    "water": "#a7bfca",
-    "shore": "#9ab3bf",
-    "parcel": "#e6cbb3",
+    "land": "#f0efea",
+    "street": "#fbfbf8",
+    "water": "#b7c3c8",
+    "shore": "#aab7bd",
 }
 
 # Street widths in SVG units.
@@ -56,9 +52,8 @@ ROADS = {
     "minor": ({"minor"}, 3.4),
 }
 
-# Leave out short street stubs and tiny parks so the map reads as shapes, not detail.
-MIN_STREET_LENGTH = {"minor": 90, "arterial": 40, "major": 0}
-MIN_GREEN_AREA = 1800
+# Leave out short street stubs so the map reads as shapes, not detail.
+MIN_STREET_LENGTH = {"minor": 130, "arterial": 40, "major": 0}
 
 
 def world(lon, lat):
@@ -115,7 +110,7 @@ def tile_features():
             tile = fetch(template.format(z=ZOOM, x=tx, y=ty))
             layers = decode(tile, default_options={"y_coord_down": True})
             for layer, content in layers.items():
-                if layer not in {"water", "park", "landcover", "landuse", "transportation"}:
+                if layer not in {"water", "transportation"}:
                     continue
                 k = 1 / content["extent"]
                 clip = box(tx, ty, tx + 1, ty + 1)
@@ -195,27 +190,18 @@ def line_path(geometry):
 
 
 def main():
-    buckets = {"water": [], "green": [], **{name: [] for name in ROADS}}
+    buckets = {"water": [], **{name: [] for name in ROADS}}
     for layer, props, g in tile_features():
         kind = props.get("class")
         if layer == "water" and kind != "swimming_pool":
             buckets["water"].append(g)
-        elif (
-            layer == "park"
-            or (layer == "landcover" and kind in {"wood", "grass"})
-            or (layer == "landuse" and kind in {"cemetery", "recreation_ground", "pitch"})
-        ) and g.area > MIN_GREEN_AREA:
-            buckets["green"].append(g)
         elif layer == "transportation" and props.get("brunnel") != "tunnel":
             for name, (classes, _) in ROADS.items():
                 if kind in classes:
                     buckets[name].extend(lines(g))
 
-    view = box(0, 0, WIDTH, HEIGHT)
     water = unary_union(buckets["water"]).buffer(3).buffer(-3).simplify(1.6)
     water = unary_union([p for p in polys(water) if p.area > 400])
-    land = view.difference(water)
-    green = unary_union(buckets["green"]).buffer(2).buffer(-2).intersection(land).simplify(1.4)
 
     merged = {}
     for name in ROADS:
@@ -224,44 +210,14 @@ def main():
             kept = [l for l in lines(merged[name].simplify(1.2)) if l.length >= MIN_STREET_LENGTH[name]]
             merged[name] = MultiLineString(kept) if kept else None
 
-    # City blocks = land with the streets carved out; a few become "parcels".
-    street_area = unary_union(
-        [
-            merged[name].buffer(width / 2, cap_style="flat")
-            for name, (_, width) in ROADS.items()
-            if merged[name] is not None
-        ]
-    )
-    blocks = [
-        p
-        for p in polys(land.difference(street_area).difference(green.buffer(2)))
-        if 900 < p.area < 9000
-        and p.minimum_rotated_rectangle.area < p.area * 1.35  # tidy, block-like shapes
-        and p.centroid.x > WIDTH * 0.4
-        and 40 < p.centroid.y < HEIGHT * 0.86
-    ]
-    rng = random.Random(SEED)
-    rng.shuffle(blocks)
-    picks = []
-    for b in blocks:
-        if all(b.distance(p) > 120 for p in picks):
-            picks.append(b)
-        if len(picks) == 14:
-            break
-    parcels = unary_union([p.buffer(-1.4, join_style="mitre") for p in picks]).simplify(0.4)
-
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
         f'width="{WIDTH}" height="{HEIGHT}" preserveAspectRatio="xMidYMid slice">',
         "<!-- Map data © OpenStreetMap contributors (ODbL), © OpenMapTiles, via OpenFreeMap -->",
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{PALETTE["land"]}"/>',
-        f'<path fill="{PALETTE["green"]}" d="{area_path(green)}"/>',
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">',
     ]
-    for name in ("parcels", "minor", "arterial", "major"):
-        if name == "parcels":
-            svg.append(f'<path fill="{PALETTE["parcel"]}" d="{area_path(parcels)}"/>')
-            continue
+    for name in ("minor", "arterial", "major"):
         if merged[name] is None:
             continue
         width = ROADS[name][1]
@@ -277,7 +233,7 @@ def main():
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text("\n".join(svg) + "\n")
-    print(f"wrote {OUTPUT} ({OUTPUT.stat().st_size / 1024:.0f} KB, {len(picks)} parcels)")
+    print(f"wrote {OUTPUT} ({OUTPUT.stat().st_size / 1024:.0f} KB)")
 
 
 if __name__ == "__main__":
