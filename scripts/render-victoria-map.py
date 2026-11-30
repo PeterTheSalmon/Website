@@ -39,10 +39,10 @@ OUTPUT = Path(__file__).resolve().parents[1] / "src/assets/atlas/victoria-harbou
 
 # Just neutrals: the sea is a light grey with only a trace of blue, so the map stays a background.
 PALETTE = {
-    "land": "#f0efea",
-    "street": "#fbfbf8",
-    "water": "#d6dadb",
-    "shore": "#cbd0d2",
+    "land": "#efefef",
+    "street": "#fbfbfb",
+    "water": "#dadada",
+    "shore": "#cfcfcf",
 }
 
 # Street widths in SVG units.
